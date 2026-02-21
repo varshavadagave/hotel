@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Hotel Booking System</title>
+  <style>
+    body { font-family: Arial; margin: 30px; }
+    input, select { margin: 5px 0; padding: 5px; width: 200px; }
+    button { padding: 5px 10px; margin-top: 5px; }
+    table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: center; }
+    th { background: #f2f2f2; }
+  </style>
+</head>
+<body>
+
+<h2>Add Room</h2>
+<form action="/add-room" method="POST">
+  <input type="text" name="room_number" placeholder="Room Number" required>
+  <input type="text" name="type" placeholder="Room Type" required>
+  <input type="number" name="price" placeholder="Price" required>
+  <button type="submit">Add Room</button>
+</form>
+
+<h2>Add Guest</h2>
+<form action="/add-guest" method="POST">
+  <input type="text" name="name" placeholder="Guest Name" required>
+  <input type="email" name="email" placeholder="Email">
+  <input type="text" name="phone" placeholder="Phone">
+  <button type="submit">Add Guest</button>
+</form>
+
+<h2>Book Room</h2>
+<form action="/book-room" method="POST">
+  <input type="number" name="guest_id" placeholder="Guest ID" required>
+  <input type="number" name="room_id" placeholder="Room ID" required>
+  <input type="date" name="check_in" required>
+  <input type="date" name="check_out" required>
+  <button type="submit">Book Room</button>
+</form>
+
+<h2>All Bookings</h2>
+<table id="bookingTable">
+  <thead>
+    <tr>
+      <th>ID</th>
+      <th>Guest Name</th>
+      <th>Email</th>
+      <th>Phone</th>
+      <th>Room Number</th>
+      <th>Room Type</th>
+      <th>Price</th>
+      <th>Check-In</th>
+      <th>Check-Out</th>
+    </tr>
+  </thead>
+  <tbody></tbody>
+</table>
+
+<script>
+function loadBookings() {
+  fetch('/api/bookings')
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.querySelector('#bookingTable tbody');
+      tbody.innerHTML = '';
+      data.forEach(b => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${b.booking_id}</td>
+            <td>${b.guest_name}</td>
+            <td>${b.email || ''}</td>
+            <td>${b.phone || ''}</td>
+            <td>${b.room_number}</td>
+            <td>${b.room_type}</td>
+            <td>${b.price}</td>
+            <td>${b.check_in}</td>
+            <td>${b.check_out}</td>
+          </tr>
+        `;
+      });
+    });
+}
+
+// Refresh bookings every 5 seconds
+setInterval(loadBookings, 5000);
+loadBookings();
+</script>
+
+</body>
+</html>
